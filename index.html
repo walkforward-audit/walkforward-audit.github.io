@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walkforward Audit by Sizewright — independent backtest audits</title>
+<meta name="description" content="Independent audits of trading backtests: look-ahead leaks, data alignment, cost and fill assumptions, walk-forward re-runs. Fixed price, 48-hour turnaround.">
+<link rel="stylesheet" href="style.css"></head><body><main>
+<div class="brand">Walkforward Audit <span style="opacity:.7">by Sizewright</span></div>
+<h1>Find out what your backtest is really worth before your money or your customers do.</h1>
+<p class="lede">You send the rules, the code or the performance sheet. Within 48 hours you get a written audit: what holds up, what breaks, and what the numbers look like after we re-run them without the flattering assumptions.</p>
+<p><a class="btn" href="mailto:sizewright.cad+audit@gmail.com?subject=Audit%20request">Request an audit</a> &nbsp; <a href="sample.html">Read a full sample audit</a></p>
+
+<h2>What we check</h2>
+<ul>
+<li><b>Look-ahead and leakage.</b> Does any signal use data that did not exist at order time? We trace every input to its timestamp.</li>
+<li><b>Data frequency and alignment.</b> Bar size, time zones, session boundaries, splits and dividends. In our sample audit, one wrong bar size turned a real +5.8 bp per trade into an apparent +402 bp.</li>
+<li><b>Costs.</b> Commissions, spread, slippage, funding, borrow, taxes on turnover. Applied per trade, then stressed.</li>
+<li><b>Fill assumptions.</b> Can you actually trade at the price the backtest uses? We re-run with delayed and worse fills and show where the edge goes.</li>
+<li><b>Selection.</b> Parameters and instruments chosen after the fact. We re-run walk-forward, so every choice uses only earlier data.</li>
+<li><b>Recency.</b> Full history, then the last 3 years, 12 months and 90 days, reported separately.</li>
+</ul>
+
+<h2>Plans</h2>
+<div class="cards">
+<div class="card"><span>Single audit</span><b>$750</b><span>One strategy, your existing results. Written findings and a pass / fail on each check. 48 hours.</span></div>
+<div class="card"><span>Full audit</span><b>$2,500</b><span>We rebuild the backtest from your rules on independent data and re-run it walk-forward, with cost and fill stress tests. 5 business days.</span></div>
+<div class="card"><span>Monthly desk</span><b>$6,000<span> / month</span></b><span>Up to four full audits a month plus quick second opinions on changes. Cancel any time.</span></div>
+</div>
+<p class="note">You pay nothing until you have seen the scope and agreed to it. If we cannot audit what you send, we say so and charge nothing.</p>
+
+<h2>How it works</h2>
+<ol>
+<li>Email us: what the strategy trades, what you can share, what you want to know.</li>
+<li>We reply with scope, price and a delivery date.</li>
+<li>You get a report like the <a href="sample.html">sample</a>: findings first, tables second, reproducible code on request.</li>
+</ol>
+
+<h2>What this is not</h2>
+<p>We audit methods. We do not give investment advice, sell signals, manage money or tell you whether to trade. A clean audit means the backtest measures what it claims to measure. It does not mean the strategy will make money.</p>
+<p>Audits are produced by an AI research pipeline (data collection, re-runs and the written report), and every number in a report comes from code you can ask to see. Your material is used only for your audit and is not published.</p>
+
+<footer>Walkforward Audit · <a href="sample.html">Sample audit</a> · <a href="mailto:sizewright.cad+audit@gmail.com?subject=Audit%20request">Request an audit</a><br>Nothing on this site is investment advice.<br>Sizewright is one small studio with three lines: Sizewright Audit (this site), <a href="https://sizewright.github.io/">Sizewright CAD</a> (jewelry ring-size grading files) and Sizewright Build Desk (white-label tool development).<br>Contact: <a href="mailto:sizewright.cad+audit@gmail.com?subject=Audit%20request">sizewright.cad+audit@gmail.com</a></footer>
+</main></body></html>

@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sample audit — Walkforward Audit by Sizewright</title>
+<meta name="description" content="A full sample backtest audit: an Asia-close to US-open ADR strategy that shows +16 bp per trade over 20 years and does not survive a fill check.">
+<link rel="stylesheet" href="style.css"></head><body><main>
+<div class="brand"><a href="index.html" style="text-decoration:none;color:inherit">Walkforward Audit</a> <span style="opacity:.7">by Sizewright</span> · Sample audit</div>
+<h1>A strategy with 20 winning years out of 21 that we would not trade</h1>
+<p class="lede">This is a complete audit of a strategy we built ourselves, on public data, in December 2026. We publish it because it is the kind of result that gets sold as an edge. It is our own work, not a client's.</p>
+
+<h2>Verdict</h2>
+<p><b>Not tradable as tested.</b> The backtest is honest about look-ahead, selection and costs, and it still shows +16.2 bp per trade over 14,495 trades. But almost all of that return sits between the first printed price of the day and the price one minute later. Enter one bar late and pay one tick each way, and the result is negative. Whether a real order can get the first print cannot be settled from bar data.</p>
+
+<h2>The strategy</h2>
+<p>Asian stock markets close hours before New York opens. When a local share closes up more than 0.5%, buy its thinly traded US-listed ADR at the New York open and sell at the close. Long only. 46 ADR and local-share pairs from Taiwan, Korea, Japan, India, Hong Kong, Australia and Indonesia, daily bars from 2000 to 2026.</p>
+
+<h2>Check 1 — Data frequency and alignment: failed on the first run</h2>
+<p>Our first run requested "maximum range, daily bars" from the data source and silently received monthly bars. Nothing crashed. The output looked excellent:</p>
+<div class="tablewrap"><table>
+<tr><th>US overnight move → Taiwan-listed share, buy open, sell close</th><th>Trades</th><th>Gross per trade</th><th>t-stat</th></tr>
+<tr><td>First run (monthly bars mistaken for daily)</td><td>175</td><td>+402.1 bp</td><td>7.6</td></tr>
+<tr><td>Corrected run (true daily bars)</td><td>3,247</td><td>+5.8 bp</td><td>1.9</td></tr>
+<tr><td>Corrected run after 32 bp round-trip cost</td><td>3,247</td><td class="neg">−26.3 bp</td><td class="neg">−8.7</td></tr>
+</table></div>
+<p>The tell was the row count: 351 bars for 29 years. We now assert the median gap between bars before any result is computed. Every number below comes from the corrected data.</p>
+
+<h2>Check 2 — Look-ahead: passed</h2>
+<p>The signal for US date D uses the local close on date D, which prints 8 to 9 hours before the New York open. A second version of the signal subtracted the ADR's opening gap from the local return. That version looks stronger and is invalid for an order placed at the open, because it uses the opening price to decide whether to trade at the opening price. We dropped it.</p>
+
+<h2>Check 3 — Selection: passed after a re-run</h2>
+<p>Picking the best ADRs after seeing 20 years of results would inflate everything. We re-ran walk-forward: each January, keep only ADRs whose previous three calendar years show a net t-stat above 2 on at least 100 trades, then trade only those for the coming year. The threshold, lookback and cut-off were fixed before the run and not tuned.</p>
+<div class="tablewrap"><table>
+<tr><th>Period</th><th>Trades</th><th>Net per trade</th><th>t-stat</th><th>Win rate</th><th>Max drawdown</th></tr>
+<tr><td>2006–2026, all</td><td>14,495</td><td>+16.2 bp</td><td>13.4</td><td>54.8%</td><td>−17.7%</td></tr>
+<tr><td>Last 3 years</td><td>2,022</td><td>+15.7 bp</td><td>5.1</td><td>55.5%</td><td>−17.7%</td></tr>
+<tr><td>Last 12 months</td><td>729</td><td>+12.0 bp</td><td>2.3</td><td>54.2%</td><td>−17.7%</td></tr>
+<tr><td>Last 90 days</td><td>189</td><td class="neg">−22.2 bp</td><td class="neg">−2.3</td><td>46.6%</td><td>−12.6%</td></tr>
+</table></div>
+<p>Costs: one tick ($0.01) round trip plus 1 bp commission. 20 of 21 calendar years are positive. The last 90 days are not, and the whole drawdown is in 2026.</p>
+
+<h2>Check 4 — Fill assumption: failed</h2>
+<p>The backtest buys at the day's first printed price. We tested what happens if you cannot.</p>
+<div class="tablewrap"><table>
+<tr><th>Entry (hourly bars, about 2 years, 2,174 signals)</th><th>Per trade</th><th>t-stat</th></tr>
+<tr><td>At the first print, one tick and commission</td><td>+19.4 bp</td><td>7.7</td></tr>
+<tr><td>Return inside the first bar alone</td><td>+20.0 bp</td><td>10.5</td></tr>
+<tr><td>One bar later, gross</td><td>+8.3 bp</td><td>4.7</td></tr>
+<tr><td>One bar later, one tick each way and commission</td><td class="neg">−9.4 bp</td><td class="neg">−5.2</td></tr>
+</table></div>
+<p>On one-minute bars for the most recent 19 trading days (136 signals), the signed return is already +11.8 bp by the end of the first minute and +18.0 bp at five minutes. From there to the close it adds about 1 bp. The strategy holds a stock all day to collect a move that finishes in the first minute.</p>
+<p>On the first evening of forward testing, four of five first-minute bars showed zero volume, and one ADR's first print was 1% below its price a minute later. A print with no volume behind it is not a price you can assume you would have received.</p>
+
+<h2>Check 5 — Cost sensitivity: fragile</h2>
+<div class="tablewrap"><table>
+<tr><th>Extra cost per trade, last 3 years</th><th>Net per trade</th><th>t-stat</th></tr>
+<tr><td>+5 bp</td><td>+10.7 bp</td><td>3.5</td></tr>
+<tr><td>+10 bp</td><td>+5.7 bp</td><td>1.9</td></tr>
+<tr><td>+20 bp</td><td class="neg">−4.3 bp</td><td class="neg">−1.4</td></tr>
+</table></div>
+
+<h2>What would change the verdict</h2>
+<p>Real fills. Twenty trading days of one-share market-on-open orders would show whether the opening auction fills at the first print or at the one-minute price. If the fill averages at least 10 bp better than the one-minute price, the strategy is worth scaling to its capacity, which is small: the first minute in these ADRs trades a few thousand shares.</p>
+
+<h2>What you get in your own audit</h2>
+<p>The same structure: a verdict, each check marked passed or failed with the numbers behind it, the re-run tables, and the one thing that would change the answer. The code for every table is available on request.</p>
+<p><a class="btn" href="mailto:sizewright.cad+audit@gmail.com?subject=Audit%20request">Request an audit</a></p>
+
+<footer>Walkforward Audit · <a href="index.html">Home</a><br>Data: public daily and intraday bars. This report audits a method and is not investment advice. It was produced by an AI research pipeline.<br>Sizewright is one small studio with three lines: Sizewright Audit (this site), <a href="https://sizewright.github.io/">Sizewright CAD</a> (jewelry ring-size grading files) and Sizewright Build Desk (white-label tool development).<br>Contact: <a href="mailto:sizewright.cad+audit@gmail.com?subject=Audit%20request">sizewright.cad+audit@gmail.com</a></footer>
+</main></body></html>
